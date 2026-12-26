@@ -1,0 +1,10 @@
+*.zip
+*.jpg
+*.jpeg
+*.heic
+*.gif
+*.png
+!docs/art/[012].png
+!docs/sprites/Laufen.png
+!docs/sprites/Ducken.png
+!docs/sprites/Springen.png

@@ -1,0 +1,7 @@
+Emilia – 8 Richtungen, 16 Bilder je Bewegung
+Jede PNG enthält 8 Zeilen mit je 16 Bildern, von links nach rechts.
+Zeilen von oben nach unten: hinten, hinten rechts, rechts, vorne rechts, vorne, vorne links, links, hinten links.
+Laufen: 312 × 312 px, 70 ms je Bild, fortlaufend.
+Springen: 312 × 408 px, 60 ms je Bild, einmal abspielen. Die oberen 96 px sind für den Sprung reserviert. Bei Positionierung am Fußpunkt keine weitere Sprunghöhe addieren.
+Ducken: 312 × 312 px, 60 ms je Bild. Zum Halten bei Bild 8 pausieren, zum Aufstehen weiterlaufen lassen.
+Alle Figuren unten mittig verankern. Die Vorschau-GIFs zeigen die acht Richtungen in derselben Reihenfolge, oben vier, unten vier.

@@ -1,0 +1,43 @@
+*{box-sizing:border-box}
+body{--scene:url(art/0.png);--ink:#432440;--accent:#865475;--paper:#fff1df;--first:#d3d9ac;--second:#e5cce4;--one:#687544;--two:#805780;--halo:#fff3dc;margin:0;background:#fff2e9;color:var(--ink);font:700 18px ui-rounded,'Trebuchet MS',system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+body[data-theme="1"]{--scene:url(art/1.png);--ink:#293b20;--accent:#556d36;--paper:#fff5da;--first:#ffebd2;--second:#f8eed8;--one:#c75024;--two:#38756d;background:#eef4df}
+body[data-theme="2"]{--scene:url(art/2.png);--ink:white;--accent:#12677f;--paper:#312960;--first:#20416f;--second:#52378b;--one:#086577;--two:#452376;--halo:#252256;background:#141333}
+body:before{content:'';position:fixed;inset:0;background:var(--scene) center/cover;filter:blur(24px);opacity:.28;z-index:-1}
+main{width:min(96vw,60svh,575px);min-width:min(96vw,365px);container-type:inline-size;padding:12px 0}
+nav,footer,.row,a{display:flex;align-items:center;justify-content:center;gap:2cqw}
+nav{margin:0 auto 3cqw;background:color-mix(in srgb,var(--paper) 85%,transparent);padding:4px;border-radius:40px;width:fit-content;box-shadow:0 3px 14px #2b10341a;gap:0}
+button,input,select,a{font:inherit;color:inherit;border:0;text-decoration:none}
+button,select,a{cursor:pointer;transition:transform .18s;background:none}
+button:hover,a:hover,select:hover{transform:translateY(-2px)}
+nav button,.primary,select,.back{border-radius:40px;padding:0 4cqw;font-size:4cqw;min-height:44px}
+[aria-pressed=true],.primary,select{background:var(--accent);color:white;box-shadow:inset 0 2px 3px #ffffff50,0 3px 6px #35162340}
+section{background:var(--scene) center/100% 100%;border-radius:6cqw;box-shadow:0 12px 40px #28132538,inset 0 0 0 1px #fff7;min-height:145cqw;padding-bottom:7cqw}
+.hero{height:81cqw;position:relative;display:grid;align-items:center;padding:0 4% 0 34%;text-align:center}
+.girl{position:absolute;bottom:-1%;left:18%;width:61%;transform:translateX(-50%);pointer-events:none}
+.girl:before{content:'';position:absolute;bottom:1%;width:32%;left:34%;height:4%;border-radius:50%;background:#29121870;filter:blur(4px)}
+#sprite{background-size:1600% 800%;position:relative;filter:drop-shadow(2px 3px 2px #1f101b40)}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:7.1cqw;line-height:1.12;letter-spacing:-.04em;margin-bottom:5cqw}
+#rename{padding:0;letter-spacing:inherit;max-width:100%}
+#welcome,#rename,article>h2{text-shadow:0 0 6px var(--halo),0 0 14px var(--halo),0 0 22px var(--halo)}
+#welcome{min-width:0;background:radial-gradient(closest-side,var(--halo),transparent)}
+#welcome p{font-size:5cqw}
+select{border:3px solid #fff9;font-size:4.7cqw;padding:1.5cqw 4cqw}
+article{margin:auto;width:92%;display:grid;gap:2.6cqw;text-align:center;font-size:4cqw}
+.row,footer a,form,.paper,.back{background:var(--paper);border:1.5px solid #fffc;box-shadow:0 1cqw 2cqw #35162344,inset 0 2px 7px #fff6;border-radius:4cqw;animation:enter .3s ease-out}
+.row{background:linear-gradient(120deg,#fff1,transparent),var(--first);padding:3cqw 4cqw;gap:4cqw;justify-content:start;font-size:5.5cqw;letter-spacing:-.035em}
+.row+.row{background:var(--second)}
+i{display:grid;place-items:center;width:13cqw;height:13cqw;border-radius:3cqw;background:var(--one);color:white;box-shadow:inset 0 2px 5px #fff5}
+.row+.row i{background:var(--two)}
+svg{width:7cqw;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+i svg{width:9cqw}
+.row>svg{margin-left:auto;stroke-width:1.5}
+footer a{width:49%;height:15cqw}
+form,.paper{display:grid;padding:5cqw;gap:3cqw;text-align:left;background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px)}
+.paper{text-align:center}
+input{width:100%;padding:3cqw;border-radius:3cqw;color:#392535;font-size:max(16px,4cqw);border:1px solid #a68d98}
+.primary{min-height:13cqw;font-size:4.6cqw}
+.back{justify-self:center}
+[data-theme="2"] .row{border-color:#90e6ff;box-shadow:inset 0 0 20px #56e7ff59,0 0 12px #8f7af780}
+@keyframes enter{from{opacity:.5;translate:0 5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
