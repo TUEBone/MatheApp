@@ -1,10 +1,10 @@
-# Mathewelt
+# MatheApp
 
 Statische App ohne Build. Lokal mit `python3 -m http.server 3000 --directory docs` starten. Die Tests in test.py benötigen Python Playwright und Chromium unter /usr/bin/chromium. Testbilder landen im benachbarten Verzeichnis scratch.
 
 ## Veröffentlichung
 
-Erst nach Abstimmung der Sichtbarkeit GitHub Pages aktivieren. Quelle unter Settings → Pages auf Deploy from a branch, main und /docs einstellen. Auch bei privatem Repository kann die Seite öffentlich sein.
+GitHub Pages verwendet den Ordner `/docs` auf dem Branch `main`.
 
 ## Erweiterungen
 
