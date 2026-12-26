@@ -2,13 +2,17 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
     for w,h in [(390,844),(768,1024),(1440,900),(320,568)]:
-        page=browser.new_page(viewport=dict(width=w,height=h))
+        page=browser.new_page(reduced_motion="reduce",viewport=dict(width=w,height=h))
         page.set_default_timeout(2500)
         page.goto('http://127.0.0.1:3000')
         page.fill('input','Emilia')
         page.click('.primary')
         for i in range(3):
+            page.click("#settings")
+            assert not page.locator("nav").is_visible()
+            page.click("summary")
             page.locator('nav button').nth(i).click()
+            assert not page.locator("dialog").is_visible()
             page.reload()
             assert page.locator('body').get_attribute('data-theme')==str(i)
             assert page.inner_text('h1')=='Hallo Emilia!'

@@ -74,3 +74,13 @@ function render(){
 }
 window.onhashchange=render
 render()
+
+const settingsDialog = $('dialog')
+$('#settings').onclick = () => {
+  $('details').open = false
+  settingsDialog.showModal()
+}
+$('#close').onclick = () => settingsDialog.close()
+nav.addEventListener('click', event => {
+  if (event.target.closest('button')) settingsDialog.close()
+})
