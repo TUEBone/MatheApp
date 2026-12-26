@@ -1,6 +1,7 @@
 const $ = s=>document.querySelector(s)
 const themes=['Cozy','Natur','Sternenwelt']
 const icons={
+ game:'<path d="M7 5h10q3 0 4 5l1 7q0 5-5-1l-1-1H8l-1 1q-5 6-5 1l1-7q1-5 4-5Z M6 10h4M8 8v4M16 11h.1M18 9h.1"/>',
  calc:'<rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 7h8M8 11h.2M12 11h.2M16 11h.2M8 15h.2M12 15h.2M16 15v4M8 19h4"/>',
  percent:'<circle cx="6" cy="6" r="3.3"/><circle cx="18" cy="18" r="3.3"/><path d="M5 21 19 3"/>',
  cards:'<path d="M5 8 1 9l3 12 13-3"/><rect x="7" y="4" width="15" height="12" rx="2" transform="rotate(12 14 10)"/>',
@@ -24,7 +25,12 @@ Array.from(nav.children).forEach((b,i)=>b.onclick=()=>theme(i))
 theme(Number(storage.get('theme'))||0)
 pose($('#sprite'))
 
+let stopGame
 function render(){
+ stopGame?.()
+ stopGame=null
+ document.body.classList.remove('gaming')
+ panel.setAttribute('aria-live','polite')
  const [g,t,m]=location.hash.slice(1).split('/')
  const grade=Number(g)>=7&&Number(g)<=13?Number(g):7
  const topics=curriculum[grade]||[]
@@ -56,6 +62,10 @@ function render(){
  const shortcuts=modes.map((label,j)=>'<a href="'+home+'/'+(topic?t:'wahl')+'/'+j+'">'+icon(j?'pen':'cards')+label+'</a>').join('')
  if(!topics.length){
   panel.innerHTML='<div class="paper">Für Klasse '+grade+' kommen bald neue Themen.</div>'+back('#7','Zu Klasse 7')
+ }else if(topic&&m==='spiele'){
+  document.body.classList.add('gaming')
+  panel.setAttribute('aria-live','off')
+  stopGame=memory(panel,topic,home+'/'+t,learner)
  }else if(topic&&mode){
   panel.innerHTML=back(home+'/'+t,topic.title)+'<div class="paper"><small>'+mode+'</small><h2>'+topic.question+'</h2><p hidden>'+topic.hint+'</p><button class="primary"></button></div>'
   let flipped=false
@@ -67,7 +77,7 @@ function render(){
   $('.primary').onclick=()=>{flipped=!flipped;flip()}
   flip()
  }else if(topic){
-  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')
+  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')+row(home+'/'+t+'/spiele','game','Spiele')
  }else{
   panel.innerHTML=(mode?back(home,mode+' · Thema wählen'):'')+choices+(mode?'':'<footer>'+shortcuts+'</footer>')
  }
