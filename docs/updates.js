@@ -27,9 +27,17 @@
     }
   }
 
-  window.addEventListener('pageshow', check)
-  window.addEventListener('online', check)
-  document.addEventListener('visibilitychange', check)
-  document.addEventListener('submit', () => setTimeout(check, 0))
-  setInterval(check, 120000)
+  // pageshow und visibilitychange können dieselbe Rückkehr melden.
+  let active = false
+  function onVisibility() {
+    if (document.hidden) {
+      active = false
+    } else if (!active) {
+      active = true
+      check()
+    }
+  }
+  window.addEventListener('pageshow', onVisibility)
+  window.addEventListener('pagehide', () => { active = false })
+  document.addEventListener('visibilitychange', onVisibility)
 })()
