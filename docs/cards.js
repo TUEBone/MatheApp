@@ -122,6 +122,7 @@ function flashcards(root,grade,topicId){
  }
  function flip(){
  page=1-page;show()
+ if(!edit&&page===1)globalThis.recordStudy?.("cards")
  if(!edit&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
  paper.animate([{transform:'perspective(900px) rotateY(-85deg)'},{transform:'none'}],{duration:280,easing:'ease-out'})
  }
@@ -146,3 +147,4 @@ function flashcards(root,grade,topicId){
  }
  show()
 }
+
