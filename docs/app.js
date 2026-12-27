@@ -64,10 +64,14 @@ function render(){
  const shortcuts=modes.map((label,j)=>'<a href="'+home+'/'+(topic?t:'wahl')+'/'+j+'">'+icon(j?'pen':'cards')+label+'</a>').join('')
  if(!topics.length){
   panel.innerHTML='<div class="paper">Für Klasse '+grade+' kommen bald neue Themen.</div>'+back('#7','Zu Klasse 7')
+ }else if(topic?.icon==='percent'&&m==='spiele'&&!location.hash.split('/')[3]){
+  panel.innerHTML=back(home+'/'+t,topic.title)+'<h2>Spiele</h2>'+row(home+'/'+t+'/spiele/lauf','percent','Prozentlauf')+row(home+'/'+t+'/spiele/memory','cards','Memory')
  }else if(topic&&m==='spiele'){
   document.body.classList.add('gaming')
   panel.setAttribute('aria-live','off')
-  stopGame=memory(panel,topic,home+'/'+t,learner)
+  const menu=home+'/'+t+(topic.icon==='percent'?'/spiele':'')
+  stopGame=topic.icon==='percent'&&location.hash.endsWith('/lauf')
+   ? percentRun(panel,menu) : memory(panel,topic,menu,learner)
  }else if(topic&&mode){
   workbook(topic,Number(t),mode,home+'/'+t)
  }else if(topic){
@@ -88,4 +92,5 @@ $('#close').onclick = () => settingsDialog.close()
 nav.addEventListener('click', event => {
   if (event.target.closest('button')) settingsDialog.close()
 })
+
 
