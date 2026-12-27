@@ -1,0 +1,11 @@
+dialog:has(#statTab[open]){width:min(94vw,450px);max-height:88dvh;overscroll-behavior:contain;padding-top:0}
+dialog:has(#statTab[open]) header{position:sticky;top:0;background:var(--paper);padding:10px 0;z-index:2}
+#statBody{display:grid;gap:12px;font-size:15px;text-align:left}
+.statBox{border-radius:18px;padding:14px;background:color-mix(in srgb,var(--second) 52%,var(--paper))}
+.statBox h3{margin:0 0 8px;font-size:17px}
+.statBox h4{margin:10px 0 4px}
+.statLine{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:500;padding:5px 0}
+.statLine b{text-align:right;font-variant-numeric:tabular-nums}
+.statWeek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+.statWeek span{text-align:center;background:var(--paper);font-size:13px;border-radius:12px;padding:7px 0}
+.statWeek .activeDay{background:var(--accent);color:white}
