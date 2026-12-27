@@ -76,13 +76,18 @@ function render(){
  }else if(!topics.length){
   panel.innerHTML=practice+'<div class="paper">Für Klasse '+grade+' kommen bald neue Themen.</div>'+back('#7','Zu Klasse 7')
  }else if(topic?.icon==='percent'&&m==='spiele'){
-  document.body.classList.add('gaming')
-  panel.setAttribute('aria-live','off')
-  stopGame=percentRun(panel,home+'/'+t)
+  const menu=home+'/'+t+'/spiele', game=location.hash.split('/')[3]
+  if(['minute','ballons','lauf'].includes(game)){
+   document.body.classList.add('gaming')
+   panel.setAttribute('aria-live','off')
+   stopGame=game==='lauf'?percentRun(panel,menu):timesGame(panel,menu,game,true)
+  }else{
+   panel.innerHTML=back(home+'/'+t,'Prozentrechnung')+'<h2>Spiele</h2>'+row(menu+'/minute','pen','1-Minuten-Training')+row(menu+'/ballons','game','Ballonjagd')+row(menu+'/lauf','percent','Prozentlauf')+timesReport(true)
+  }
  }else if(topic&&mode){
   workbook(topic,Number(t),mode,home+'/'+t)
  }else if(topic){
-  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')+(topic.icon==='percent'?row(home+'/'+t+'/spiele/lauf','game','Prozentlauf'):'')+report()
+  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')+(topic.icon==='percent'?row(home+'/'+t+'/spiele','game','Spiele'):'')+report()
  }else{
   panel.innerHTML=(mode?back(home,mode+' · Thema wählen'):'')+choices+(mode?'':practice+'<footer>'+shortcuts+'</footer>')
  }
@@ -99,6 +104,7 @@ $('#close').onclick = () => settingsDialog.close()
 nav.addEventListener('click', event => {
   if (event.target.closest('button')) settingsDialog.close()
 })
+
 
 
 
