@@ -1,0 +1,21 @@
+#folderForm[hidden]{display:none}
+.fcPair{display:flex;gap:8px;min-width:0}
+.fcItem,.fcEdit{background:var(--paper);border-radius:18px;box-shadow:0 4px 12px #29172633;padding:14px}
+.fcItem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;text-align:left;flex:1;min-width:0}
+.fcItem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.15em}
+.fcItem b{grid-column:2;grid-row:1/3;font-size:26px}
+.fcItem small{opacity:.8}
+.fcEdit{font-size:14px;background:var(--second)}
+.fcSpace{flex:1;display:grid;place-items:center;min-width:0}
+.fcSheet{min-width:0}
+.fcPaper{width:min(100%,85dvh);aspect-ratio:5/4;position:relative;container-type:inline-size;background:#fffefa;color:#2c2947;border-radius:20px;box-shadow:0 3px 0 #e7dccb,0 6px 0 #fff8,0 12px 25px #32133724;overflow:hidden}
+.fcPaper textarea,.fcRead,.fcPaper svg{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0}
+.fcPaper textarea,.fcRead{padding:5%;font:600 5cqw/1.35 system-ui;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere;resize:none;background:none;overflow:auto;text-align:left}
+.fcPaper textarea{background:radial-gradient(#bcc7d7 1px,transparent 1px) 0 0/4cqw 4cqw}
+.fcPaper svg{stroke:#275899;stroke-width:3.4;touch-action:none;pointer-events:none}
+.fcRead{display:flex;flex-direction:column;justify-content:safe center;text-align:center;cursor:pointer}
+.withInk .fcRead{font-size:5cqw!important;justify-content:start;text-align:left}
+.fcSheet button:disabled{opacity:.45}
+@media(min-height:650px) and (max-width:560px){
+.fcPaper:has(.fcRead):not(.withInk){aspect-ratio:4/5}
+}
