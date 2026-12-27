@@ -22,6 +22,7 @@ function percentRun(root,menu){
  const yard=root.querySelector('.yard'),hero=yard.querySelector('.runner'),sprite=hero.firstChild
  const cards=[...yard.querySelectorAll('.stack button')],answers=[...yard.querySelectorAll('.chalk button')]
  const hint=root.querySelector('#runHint'),question=root.querySelector('#challenge')
+ let chain=0,bestChain=0
  let x=48,y=75,active=null,count=0,stars=0,miss=false,busy=false
  function score(){
  root.querySelector('#runStars').textContent='★'.repeat(stars)+'☆'.repeat(5-stars)+' · '+count+'/5 gelöst'
@@ -82,12 +83,14 @@ function percentRun(root,menu){
  await walk(57,44+k*18)
  button.classList.remove('chosen')
  if(active.answers[k]!==active.correct){
+ chain=0
  miss=true;button.classList.add('wrong')
  button.textContent+=' ×'
  hint.textContent='Versuch es noch mal. Rechne '+active.base+' ÷ 100 × '+active.rate+'.'
  answers.forEach(b=>b.disabled=b.classList.contains('wrong'))
  busy=false;return
  }
+ bestChain=Math.max(bestChain,++chain)
  button.classList.add('right')
  active.card.className='solved'
  active.card.firstChild.textContent='✓'
@@ -100,6 +103,8 @@ function percentRun(root,menu){
  if(count===5){
  const stats=JSON.parse(storage.get('percentRun')||'null')||{rounds:0,best:0,total:0}
  stats.rounds++;stats.best=Math.max(stats.best,stars);stats.total+=stars
+ stats.chain=Math.max(stats.chain||0,bestChain)
+ globalThis.recordStudy?.("lauf")
  storage.set('percentRun',JSON.stringify(stats))
  yard.innerHTML=`<div class="runFinish"><strong>${stars===5?'Perfekte Runde!':'Alle fünf gelöst!'}</strong>
  <div>${stars} von 5 auf Anhieb richtig</div>
@@ -118,3 +123,4 @@ function percentRun(root,menu){
  round()
  return ()=>{stopped=true;cancelAnimationFrame(frame);document.body.classList.remove('running')}
 }
+
