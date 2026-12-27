@@ -9,20 +9,28 @@ function shuffle(items) {
 function timesHistory(){
  return JSON.parse(storage.get('times.v1')||'[]')
 }
-function timesReport(){
+function timesReport(percent=false){
  const history=timesHistory()
  return '<div class="report">'+['minute','ballons'].map(mode=>{
- const rounds=history.filter(r=>r.mode===mode)
+ const rounds=history.filter(r=>r.mode===(percent?"percent-"+mode:mode))
  const best=rounds.reduce((n,r)=>Math.max(n,r.points),0)
  return '<details><summary>'+(mode==='minute'?'Minute':'Ballons')+' · Rekord '+best+'</summary>'+
  (rounds.length?rounds.slice(-10).reverse().map(r=>'<p>'+new Date(r.date).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})+' · '+r.points+' richtig · '+r.errors+' Fehler</p>').join(''):'Noch keine Runde')+'</details>'
  }).join('')+'</div>'
 }
-function timesGame(root,menu,mode){
+function timesGame(root,menu,mode,percent=false){
+ const interval=percent?8000:3000
+ const expression=(a,b)=>a+(percent?' % von ':' × ')+b
  const balloons=mode==='ballons'
- const head='<div class="gameHead"><a href="'+menu+'">‹ 1×1</a><h1>'+(balloons?'Ballonjagd':'1-Minuten-Training')+'</h1></div>'
+ const head='<div class="gameHead"><a href="'+menu+'">‹ '+(percent?'Spiele':'1×1')+'</a><h1>'+(balloons?'Ballonjagd':'1-Minuten-Training')+'</h1></div>'
+ let chain=0,bestChain=0
  let timer,frame,closed=false,points=0,errors=0,deck=[],a,b,result
  function drawTask(){
+ if(percent){
+ if(!deck.length)deck=shuffle([10,20,25,50,75].flatMap(a=>
+ [20,40,60,80,100,120,160,200].map(b=>({a,b,result:a*b/100}))))
+ return deck.pop()
+ }
  if(!deck.length)deck=shuffle(Array.from({length:100},(_,i)=>i))
  const id=deck.pop()
  const a=1+Math.floor(id/10),b=id%10+1
@@ -30,7 +38,7 @@ function timesGame(root,menu,mode){
  }
  function next(){
  ;({a,b,result}=drawTask())
- root.querySelector('.equation').textContent=a+' × '+b+' = ?'
+ root.querySelector('.equation').textContent=expression(a,b)+' = ?'
  }
  function finish(reason){
  if(closed)return
@@ -38,10 +46,10 @@ function timesGame(root,menu,mode){
  cancelAnimationFrame(frame);removeKeys()
  clearInterval(timer)
  const history=timesHistory()
- const record=history.filter(r=>r.mode===mode).reduce((v,r)=>Math.max(v,r.points),0)
- history.push({mode,points,errors,date:Date.now()})
+ const record=history.filter(r=>r.mode===(percent?"percent-"+mode:mode)).reduce((v,r)=>Math.max(v,r.points),0)
+ history.push({mode:percent?"percent-"+mode:mode,points,errors,chain:bestChain,date:Date.now()})
  storage.set('times.v1',JSON.stringify(history))
- root.innerHTML=head+'<div class="timesBox"><h2>'+(points>record?'Neuer Rekord!':'Runde beendet')+'</h2><strong class="equation">'+points+' richtig'+'</strong><p>'+(balloons?reason:'In einer Minute')+' · '+errors+' Fehler</p><button class="primary">Noch einmal</button></div>'+timesReport()
+ root.innerHTML=head+'<div class="timesBox"><h2>'+(points>record?'Neuer Rekord!':'Runde beendet')+'</h2><strong class="equation">'+points+' richtig'+'</strong><p>'+(balloons?reason:'In einer Minute')+' · '+errors+' Fehler</p><button class="primary">Noch einmal</button></div>'+timesReport(percent)
  root.querySelector('.primary').onclick=render
  }
  function minute(){
@@ -64,8 +72,9 @@ function timesGame(root,menu,mode){
  else if(k==='✓'){
  if(!digits)return
  const ok=Number(digits)===result
+ chain=ok?chain+1:0;bestChain=Math.max(bestChain,chain)
  if(ok)points++;else errors++
- $('#last').textContent=(ok?'✓ Richtig! ':'✗ ')+a+' × '+b+' = '+result
+ $('#last').textContent=(ok?'✓ Richtig! ':'✗ ')+expression(a,b)+' = '+result
  $('#hits').textContent=points+' richtig · '+errors+' Fehler'
  digits='';next()
  }else if(digits.length<3)digits+=k
@@ -98,7 +107,7 @@ function timesGame(root,menu,mode){
  $('#advice').textContent='Gleich kommt die nächste Reihe.'
  return
  }
- $('.equation').textContent=row.a+' × '+row.b+' = ?'
+ $('.equation').textContent=expression(row.a,row.b)+' = ?'
  $('#advice').textContent='Tippe unten auf das richtige Ergebnis.'
  row.field.style.opacity='1'
  row.field.inert=false
@@ -114,7 +123,7 @@ function timesGame(root,menu,mode){
  distance+=(nextRow-previous)/speed
  previous=nextRow
  question(distance)
- nextRow+=3000
+ nextRow+=interval
  }
  distance+=(now-previous)/speed
  previous=now
@@ -125,8 +134,8 @@ function timesGame(root,menu,mode){
  finish('Boden erreicht');return false
  }
  const size=row.field.firstChild.offsetHeight
- const pos=size/2+Math.min(progress,1)*(height-size-6)
- for(const el of row.field.children)if(!el.classList.contains('target'))el.style.top=pos+'px'
+ const pos=size*.71+Math.min(progress,1)*(height-size*1.21-6)
+ for(const el of row.field.children)if(!el.classList.contains('target'))el.style.top=(pos-el.lift*size)+'px'
  }
  return true
  }
@@ -167,15 +176,17 @@ function timesGame(root,menu,mode){
  field.style.opacity='.55'
  if(rows.length===1)activate()
  $('#first').textContent='★ '+points
- const pool=shuffle([...new Set([result+a,result-a,result+b,result-b,a+b,result+1,result-1,...Array.from({length:10},(_,i)=>(i+1)*a)])].filter(v=>v>0&&v<=100&&v!==result))
- const values=shuffle([result,...pool.slice(0,5)])
+ const pool=shuffle([...new Set(percent?[5,10,15,20,25,30,40,50,60,75,80,90].map(rate=>rate*b/100):[result+a,result-a,result+b,result-b,a+b,result+1,result-1,...Array.from({length:10},(_,i)=>(i+1)*a)])].filter(v=>v>0&&v<=(percent?b:100)&&v!==result))
+ const values=shuffle([result,...pool.slice(0,4)])
 
+ const offsets=shuffle([0,.045,.095,.15,.21])
  values.forEach((v,i)=>{
  const el=document.createElement('button')
  el.className='bubble'
  el.style.maxHeight='15%'
  el.textContent=v
- const target=10+i*16
+ el.lift=offsets[i]
+ const target=11+i*19.5
  el.style.left=target+'%'
  el.style.top='0px'
  el.style.setProperty('--tone',[342,203,268,163,18,225][i])
@@ -203,12 +214,13 @@ function timesGame(root,menu,mode){
  if(!tick())return
  popped=true;pop(el)
  if(v===result){
+ bestChain=Math.max(bestChain,++chain)
  row.solved=true
  points++
  $('#first').textContent='★ '+points
- $('#advice').textContent='✓ '+a+' × '+b+' = '+result
+ $('#advice').textContent='✓ '+expression(a,b)+' = '+result
  }else{
- errors++
+ chain=0;errors++
  if(errors===3){finish('Fehlerlimit erreicht');return}
  $('#advice').textContent='Versuch es noch einmal!'
  }
@@ -231,8 +243,9 @@ function timesGame(root,menu,mode){
  }
  tick();timer=setInterval(tick,20)
  }
- root.innerHTML=head+'<div class="timesBox"><div class="equation">'+(balloons?'🎈':'60 s')+'</div><p>'+(balloons?'Alle 3 Sekunden kommt eine neue Reihe. Tippe auf das Ergebnis in der untersten Reihe. Die Runde endet nach 2 Minuten, bei 3 Fehlern oder wenn die Ballons den Boden berühren. Jede gelöste Aufgabe bringt einen Stern.':'Wie viele Aufgaben von 1 × 1 bis 10 × 10 löst du in einer Minute? Bestätige mit ✓ oder Enter.')+'</p><button class="primary">Start</button></div>'+timesReport()
+ root.innerHTML=head+'<div class="timesBox"><div class="equation">'+(balloons?'🎈':'60 s')+'</div><p>'+(balloons?'Alle '+interval/1000+' Sekunden kommt eine neue Reihe. Tippe auf das Ergebnis in der untersten Reihe. Die Runde endet nach 2 Minuten, bei 3 Fehlern oder wenn die Ballons den Boden berühren. Jede gelöste Aufgabe bringt einen Stern.':'Wie viele '+(percent?'Prozentaufgaben':'Aufgaben von 1 × 1 bis 10 × 10')+' löst du in einer Minute? Bestätige mit ✓ oder Enter.')+'</p><button class="primary">Start</button></div>'+timesReport(percent)
  root.querySelector('.primary').onclick=balloons?hunt:minute
  return ()=>{closed=true;cancelAnimationFrame(frame);clearInterval(timer);clearTimeout(timer);removeKeys()}
 }
+
 
