@@ -62,22 +62,27 @@ function render(){
  $('select').onchange=e=>location.hash=e.target.value
  const choices=topics.map((item,i)=>row(home+'/'+i+(mode?'/'+m:''),item.icon,item.title)).join('')
  const shortcuts=modes.map((label,j)=>'<a href="'+home+'/'+(topic?t:'wahl')+'/'+j+'">'+icon(j?'pen':'cards')+label+'</a>').join('')
- if(!topics.length){
-  panel.innerHTML='<div class="paper">Für Klasse '+grade+' kommen bald neue Themen.</div>'+back('#7','Zu Klasse 7')
- }else if(topic?.icon==='percent'&&m==='spiele'&&!location.hash.split('/')[3]){
-  panel.innerHTML=back(home+'/'+t,topic.title)+'<h2>Spiele</h2>'+row(home+'/'+t+'/spiele/lauf','percent','Prozentlauf')+row(home+'/'+t+'/spiele/memory','cards','Memory')
- }else if(topic&&m==='spiele'){
+ const practice=row(home+'/mal','calc','Einmaleins')
+ if(t==='mal'){
+  if(m==='minute'||m==='ballons'){
+   document.body.classList.add('gaming')
+   panel.setAttribute('aria-live','off')
+   stopGame=timesGame(panel,home+'/mal',m)
+  }else{
+   panel.innerHTML=back(home,'Start')+'<h2>Kleines Einmaleins</h2>'+row(home+'/mal/minute','pen','1-Minuten-Training')+row(home+'/mal/ballons','game','Ballonjagd')+timesReport()
+  }
+ }else if(!topics.length){
+  panel.innerHTML=practice+'<div class="paper">Für Klasse '+grade+' kommen bald neue Themen.</div>'+back('#7','Zu Klasse 7')
+ }else if(topic?.icon==='percent'&&m==='spiele'){
   document.body.classList.add('gaming')
   panel.setAttribute('aria-live','off')
-  const menu=home+'/'+t+(topic.icon==='percent'?'/spiele':'')
-  stopGame=topic.icon==='percent'&&location.hash.endsWith('/lauf')
-   ? percentRun(panel,menu) : memory(panel,topic,menu,learner)
+  stopGame=percentRun(panel,home+'/'+t)
  }else if(topic&&mode){
   workbook(topic,Number(t),mode,home+'/'+t)
  }else if(topic){
-  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')+row(home+'/'+t+'/spiele','game','Spiele')+report()
+  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')+(topic.icon==='percent'?row(home+'/'+t+'/spiele/lauf','game','Prozentlauf'):'')+report()
  }else{
-  panel.innerHTML=(mode?back(home,mode+' · Thema wählen'):'')+choices+(mode?'':'<footer>'+shortcuts+'</footer>')
+  panel.innerHTML=(mode?back(home,mode+' · Thema wählen'):'')+choices+(mode?'':practice+'<footer>'+shortcuts+'</footer>')
  }
 }
 window.onhashchange=render
@@ -92,5 +97,6 @@ $('#close').onclick = () => settingsDialog.close()
 nav.addEventListener('click', event => {
   if (event.target.closest('button')) settingsDialog.close()
 })
+
 
 
