@@ -38,6 +38,8 @@ function render(){
  const home='#'+grade
  const back=(url,title)=>'<a class="back" href="'+url+'">‹ '+title+'</a>'
  const row=(url,key,text)=>'<a class="row" href="'+url+'"><i>'+icon(key)+'</i>'+text+icon('next')+'</a>'
+ document.body.classList.toggle('inside',!!t&&!editing)
+ document.body.classList.toggle('working',!!(topic&&mode&&!editing))
  if(editing){
   welcome.innerHTML='<h1>Willkommen!</h1><p>Wie heißt du?</p>'
   panel.innerHTML='<form><label for="name">Dein Vorname</label><input id="name" autocomplete="given-name" required maxlength="20" placeholder="z. B. Emilia"><button class="primary">'+(learner?'Speichern':'Los geht’s →')+'</button></form>'
@@ -67,17 +69,9 @@ function render(){
   panel.setAttribute('aria-live','off')
   stopGame=memory(panel,topic,home+'/'+t,learner)
  }else if(topic&&mode){
-  panel.innerHTML=back(home+'/'+t,topic.title)+'<div class="paper"><small>'+mode+'</small><h2>'+topic.question+'</h2><p hidden>'+topic.hint+'</p><button class="primary"></button></div>'
-  let flipped=false
-  const flip=()=>{
-   $('.paper h2').textContent=flipped?topic.answer:topic.question
-   $('.paper p').hidden=!flipped
-   $('.primary').textContent=flipped?'Zurück zur Frage':Number(m)?'Lösung zeigen':'Karte umdrehen'
-  }
-  $('.primary').onclick=()=>{flipped=!flipped;flip()}
-  flip()
+  workbook(topic,Number(t),mode,home+'/'+t)
  }else if(topic){
-  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')+row(home+'/'+t+'/spiele','game','Spiele')
+  panel.innerHTML=back(home,'Themen')+'<h2>'+topic.title+'</h2>'+modes.map((label,j)=>row(home+'/'+t+'/'+j,j?'pen':'cards',label)).join('')+row(home+'/'+t+'/spiele','game','Spiele')+report()
  }else{
   panel.innerHTML=(mode?back(home,mode+' · Thema wählen'):'')+choices+(mode?'':'<footer>'+shortcuts+'</footer>')
  }
@@ -94,3 +88,4 @@ $('#close').onclick = () => settingsDialog.close()
 nav.addEventListener('click', event => {
   if (event.target.closest('button')) settingsDialog.close()
 })
+
