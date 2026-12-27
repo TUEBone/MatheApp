@@ -54,6 +54,7 @@ function workbook(topic,i,mode,url){
  const ok=Number(value)===result
  if(!revealed){
  d.tries++
+ globalThis.recordStudy?.("topic"+i,ok)
  d.run=ok?d.run+1:0
  d.best=Math.max(d.run,d.best)
  if(ok)d.right++
@@ -182,4 +183,5 @@ function calculate(expr){
  if(rest||!Number.isFinite(v))throw Error()
  return Number(v.toPrecision(13))
 }
+
 
