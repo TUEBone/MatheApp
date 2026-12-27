@@ -63,7 +63,9 @@ function render(){
  const choices=topics.map((item,i)=>row(home+'/'+i+(mode?'/'+m:''),item.icon,item.title)).join('')
  const shortcuts=modes.map((label,j)=>'<a href="'+home+'/'+(topic?t:'wahl')+'/'+j+'">'+icon(j?'pen':'cards')+label+'</a>').join('')
  const practice=row(home+'/mal','calc','Einmaleins')
- if(t==='mal'){
+ if(m==='0'&&(topic||t==='wahl')){
+  flashcards(panel,grade,topic?t:null)
+ }else if(t==='mal'){
   if(m==='minute'||m==='ballons'){
    document.body.classList.add('gaming')
    panel.setAttribute('aria-live','off')
@@ -97,6 +99,7 @@ $('#close').onclick = () => settingsDialog.close()
 nav.addEventListener('click', event => {
   if (event.target.closest('button')) settingsDialog.close()
 })
+
 
 
 
