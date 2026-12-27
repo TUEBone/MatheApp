@@ -22,10 +22,14 @@ function timesGame(root,menu,mode){
  const balloons=mode==='ballons'
  const head='<div class="gameHead"><a href="'+menu+'">‹ 1×1</a><h1>'+(balloons?'Ballonjagd':'1-Minuten-Training')+'</h1></div>'
  let timer,frame,closed=false,points=0,errors=0,deck=[],a,b,result
- function next(){
+ function drawTask(){
  if(!deck.length)deck=shuffle(Array.from({length:100},(_,i)=>i))
  const id=deck.pop()
- a=1+Math.floor(id/10);b=id%10+1;result=a*b
+ const a=1+Math.floor(id/10),b=id%10+1
+ return {a,b,result:a*b}
+ }
+ function next(){
+ ;({a,b,result}=drawTask())
  root.querySelector('.equation').textContent=a+' × '+b+' = ?'
  }
  function finish(reason){
@@ -83,24 +87,47 @@ function timesGame(root,menu,mode){
  function hunt(){
  root.innerHTML=head+`<div class="timesBox compact"><div class="line"><span id="stage"></span><span id="first"></span></div><div class="equation"></div><div id="advice" role="status"></div></div>
  <div class="sky"><div class="floating"></div><div class="jumper"><div></div></div></div>`
- const sky=$('.sky'),actor=$('.jumper'),sprite=actor.firstChild,field=$('.floating')
+ const sky=$('.sky'),actor=$('.jumper'),sprite=actor.firstChild,rack=$('.floating')
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
- let stage=0,x=50,falling=false,elapsed=0,previous=performance.now()
+ const rows=[]
+ let x=50,previous=performance.now(),nextRow=previous,distance=0,busy=false
+ function activate(){
+ const row=rows[0]
+ if(!row){
+ $('.equation').textContent='…'
+ $('#advice').textContent='Gleich kommt die nächste Reihe.'
+ return
+ }
+ $('.equation').textContent=row.a+' × '+row.b+' = ?'
+ $('#advice').textContent='Tippe unten auf das richtige Ergebnis.'
+ row.field.style.opacity='1'
+ row.field.inert=false
+ }
  const deadline=previous+120000
  function tick(){
  const now=performance.now(),left=deadline-now
  if(closed)return false
  if(left<=0){finish('Zwei Minuten vorbei');return false}
  $('#stage').textContent=Math.floor(Math.ceil(left/1000)/60)+':'+String(Math.ceil(left/1000)%60).padStart(2,'0')+' · '+errors+'/3 Fehler'
- if(falling){
- elapsed+=now-previous
- const speed=Math.max(5000,12000-300*(stage-1))
- const progress=elapsed/speed
- if(progress>=1){finish('Boden erreicht');return false}
- const pos=progress*sky.clientHeight*.86+(1-progress)*field.firstChild.offsetHeight/2-progress*(field.firstChild.offsetHeight/2+6)
- for(const el of field.children)el.style.top=pos+'px'
+ const speed=Math.max(5000,12000-300*points)
+ while(now>=nextRow){
+ distance+=(nextRow-previous)/speed
+ previous=nextRow
+ question(distance)
+ nextRow+=3000
  }
+ distance+=(now-previous)/speed
  previous=now
+ const height=sky.clientHeight*.86
+ for(const row of rows){
+ const progress=distance-row.start
+ if(progress>=1-1e-10&&!row.solved&&!(busy&&row===rows[0])){
+ finish('Boden erreicht');return false
+ }
+ const size=row.field.firstChild.offsetHeight
+ const pos=size/2+Math.min(progress,1)*(height-size-6)
+ for(const el of row.field.children)if(!el.classList.contains('target'))el.style.top=pos+'px'
+ }
  return true
  }
  pose(sprite)
@@ -130,18 +157,23 @@ function timesGame(root,menu,mode){
  effect.onfinish=()=>bit.remove()
  }
  }
- function question(){
- stage++;next()
- elapsed=0;previous=performance.now();falling=true
+ function question(start){
+ const {a,b,result}=drawTask()
+ const field=document.createElement('div')
+ rack.append(field)
+ const row={field,a,b,start,solved:false}
+ rows.push(row)
+ field.inert=true
+ field.style.opacity='.55'
+ if(rows.length===1)activate()
  $('#first').textContent='★ '+points
- $('#advice').textContent='Tippe den richtigen Ballon an.'
- let busy=false
  const pool=shuffle([...new Set([result+a,result-a,result+b,result-b,a+b,result+1,result-1,...Array.from({length:10},(_,i)=>(i+1)*a)])].filter(v=>v>0&&v<=100&&v!==result))
  const values=shuffle([result,...pool.slice(0,5)])
- field.replaceChildren()
+
  values.forEach((v,i)=>{
  const el=document.createElement('button')
  el.className='bubble'
+ el.style.maxHeight='15%'
  el.textContent=v
  const target=10+i*16
  el.style.left=target+'%'
@@ -149,8 +181,7 @@ function timesGame(root,menu,mode){
  el.style.setProperty('--tone',[342,203,268,163,18,225][i])
  field.append(el)
  el.onclick=async()=>{
- if(busy||closed||el.disabled||!tick())return
- falling=false
+ if(busy||closed||el.disabled||row!==rows[0]||!tick())return
  busy=true
  const start=x,from=el.getBoundingClientRect(),box=sky.getBoundingClientRect()
  const by=from.top+from.height/2-box.top
@@ -172,6 +203,7 @@ function timesGame(root,menu,mode){
  if(!tick())return
  popped=true;pop(el)
  if(v===result){
+ row.solved=true
  points++
  $('#first').textContent='★ '+points
  $('#advice').textContent='✓ '+a+' × '+b+' = '+result
@@ -186,15 +218,21 @@ function timesGame(root,menu,mode){
  })
  pose(sprite)
  if(errors>=3){finish('Fehlerlimit erreicht');return}
- if(v===result){question()}
- else {busy=false;previous=performance.now();falling=true}
+ if(closed)return
+ busy=false
+ if(v===result){
+ field.remove()
+ rows.shift()
+ activate()
  }
- })
  tick()
  }
- question();timer=setInterval(tick,32)
+ })
  }
- root.innerHTML=head+'<div class="timesBox"><div class="equation">'+(balloons?'🎈':'60 s')+'</div><p>'+(balloons?'Tippe auf das richtige Ergebnis. Die Runde endet nach 2 Minuten, bei 3 Fehlern oder wenn die Ballons den Boden berühren. Jede gelöste Aufgabe bringt einen Stern.':'Wie viele Aufgaben von 1 × 1 bis 10 × 10 löst du in einer Minute? Bestätige mit ✓ oder Enter.')+'</p><button class="primary">Start</button></div>'+timesReport()
+ tick();timer=setInterval(tick,20)
+ }
+ root.innerHTML=head+'<div class="timesBox"><div class="equation">'+(balloons?'🎈':'60 s')+'</div><p>'+(balloons?'Alle 3 Sekunden kommt eine neue Reihe. Tippe auf das Ergebnis in der untersten Reihe. Die Runde endet nach 2 Minuten, bei 3 Fehlern oder wenn die Ballons den Boden berühren. Jede gelöste Aufgabe bringt einen Stern.':'Wie viele Aufgaben von 1 × 1 bis 10 × 10 löst du in einer Minute? Bestätige mit ✓ oder Enter.')+'</p><button class="primary">Start</button></div>'+timesReport()
  root.querySelector('.primary').onclick=balloons?hunt:minute
  return ()=>{closed=true;cancelAnimationFrame(frame);clearInterval(timer);clearTimeout(timer);removeKeys()}
 }
+
