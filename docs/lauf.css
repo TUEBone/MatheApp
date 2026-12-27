@@ -1,0 +1,32 @@
+.running main{width:min(98vw,1060px);padding:10px 0}
+.running .gameHead h1{font-size:clamp(16px,4vw,21px)}
+.runInfo,.runFinish{background:var(--paper);border-radius:20px;box-shadow:0 6px 16px #28132538;padding:10px}
+#runStars{font-size:15px;color:var(--ink)}
+#challenge{display:block;font-size:clamp(19px,4vw,29px);margin:4px 0}
+#runHint{font-size:14px;min-height:2.6em}
+.yard{height:calc(100dvh - 220px);min-height:355px;position:relative;isolation:isolate;border-radius:26px;overflow:hidden;background:linear-gradient(#fff1,#fff2 15%,#46332933),var(--scene) center 80%/cover}
+.walkway{position:absolute;inset:15% 0 0;background:repeating-linear-gradient(0deg,#64382729 0 2px,transparent 2px 12.5%),linear-gradient(100deg,#fed391aa,#fff0cfcc,#ddad80c9);border-top:5px solid #fff7}
+.stack,.chalk{position:absolute;display:grid;justify-items:center}
+.stack{left:2%;top:17%;height:70%;width:18%;grid-template-rows:repeat(5,1fr);align-items:center}
+.stack button{height:88%;width:100%;max-width:100px;border:3px solid #fff4d9;border-radius:12px;background:linear-gradient(135deg,#8159ae,#513a88);color:white;box-shadow:0 4px 0 #372665,0 6px 10px #20152a44;font-size:clamp(19px,5cqw,35px);padding:0}
+.stack button:nth-child(odd){rotate:-4deg}
+.stack .picked,.stack .solved{background:#ffdb86;color:#55331b;font-size:clamp(13px,3.7cqw,24px)}
+.stack .solved{background:#c9ebaf;color:#20583b}
+.chalk{right:2%;width:28%;top:19%;height:66%;grid-template-rows:16% repeat(3,28%);align-items:center;background:radial-gradient(ellipse at top,#36685a,#143731);border:clamp(5px,1cqw,11px) solid #bb7843;border-radius:10px;box-shadow:inset 0 0 10px #102f21,0 4px 0 #704025,0 9px 14px #20152a55;color:#fff4cb;font-size:clamp(15px,3cqw,24px)}
+.chalk button{border:2px dashed #fff8;width:88%;height:82%;min-height:44px;border-radius:12px;font-size:clamp(21px,5cqw,42px);color:white;padding:0}
+.chalk .chosen{background:#ffe89744;border-color:#ffe897}
+.chalk .wrong{background:#893f44;font-size:clamp(16px,4cqw,28px)}
+.chalk .right{background:#398c58}
+.runner{position:absolute;width:min(34%,24dvh,230px);transform:translate(-50%,-100%) scale(var(--scale));transform-origin:bottom center;pointer-events:none}
+.runner:before{content:'';position:absolute;bottom:0;left:30%;width:40%;height:6%;border-radius:50%;background:#49271e4d;filter:blur(3px)}
+.runner div{position:relative;background-size:1600% 800%;filter:drop-shadow(0 3px 2px #32193233)}
+.runFinish{position:absolute;inset:0;margin:auto;width:min(93%,420px);height:fit-content;display:grid;gap:15px;padding:22px}
+.runFinish strong{font-size:24px}
+.runFinish .primary{font-size:17px}
+@media(max-height:520px) and (orientation:landscape){
+.running article{grid-template-columns:30% 1fr}
+.running .gameHead{grid-column:1;align-self:end;padding:0}
+.running .runInfo{grid-column:1;align-self:start}
+.running .yard{grid-column:2;grid-row:1/3;height:95dvh;min-height:290px}
+.running #settings{display:none}
+}
