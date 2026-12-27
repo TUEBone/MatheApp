@@ -35,7 +35,7 @@ function workbook(topic,i,mode,url){
  <button id="toggle">Rechner</button></div>
  <div class="pad"><textarea aria-label="Rechenweg" placeholder="Dein Rechenweg …"></textarea><canvas></canvas><div class="calc" hidden></div></div>
  <div id="feedback" role="status"></div>
- <div class="tools"><input inputmode="decimal" aria-label="Ergebnis in Euro" placeholder="Ergebnis in €"><button class="go" id="check">Prüfen</button></div>
+ <div class="tools"><input inputmode="decimal" aria-label="Ergebnis in Euro" placeholder="Ergebnis in €"><button id="hand" aria-label="Ergebnis schreiben">✎ Zahl</button><button class="go" id="check">Prüfen</button></div>
  <div class="line"><button id="prev">‹ Zurück</button><button id="help">${mode===modes[0]?'Karte umdrehen':'Lösung zeigen'}</button><button id="next">${j===9?'Abschluss':'Weiter ›'}</button></div>
  ${report()}</div>`
  function refresh(){
@@ -46,6 +46,7 @@ function workbook(topic,i,mode,url){
  }
  refresh()
  const answer=$('.sheet input'), msg=$('#feedback')
+ $("#hand").onclick=()=>writeAnswer(answer)
  $('#check').onclick=()=>{
  if(done)return
  const value=answer.value.trim().replace(',','.')
@@ -60,7 +61,7 @@ function workbook(topic,i,mode,url){
  msg.textContent=ok?'Richtig!':'Noch einmal versuchen.'
  if(ok){
  done=true
- answer.disabled=$('#check').disabled=true
+ $("#hand").disabled=answer.disabled=$('#check').disabled=true
  if(!revealed&&!d.won.includes(key(j))){
  d.won.push(key(j))
  const badge={1:'Start',5:'Bronze',10:'Silber',20:'Gold'}[d.won.length]
@@ -181,3 +182,4 @@ function calculate(expr){
  if(rest||!Number.isFinite(v))throw Error()
  return Number(v.toPrecision(13))
 }
+
